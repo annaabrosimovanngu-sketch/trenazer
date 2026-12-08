@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экзаменационный тренажер: Маркетинг</title>
+    <style>
+        :root {
+            --primary: #2962ff;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --text: #333333;
+            --success: #00c853;
+            --danger: #d50000;
+            --warning: #ffab00;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 850px;
+            padding: 40px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .rules {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+        .option-btn:hover { border-color: var(--primary); background: #f0f4ff; }
+        .option-btn.selected { border-color: var(--primary); background: #e3f2fd; }
+        .option-btn.correct { border-color: var(--success); background: #e8f5e9; }
+        .option-btn.incorrect { border-color: var(--danger); background: #ffebee; }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background-color: #0039cb; }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* Блок конспекта */
+        .cheatsheet {
+            display: none;
+            margin-top: 25px;
+            background: #fff9c4;
+            border: 1px solid #ffe082;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: inset 0 0 10px rgba(255, 235, 59, 0.2);
+        }
+        .cheatsheet-title {
+            font-weight: bold;
+            color: #f57f17;
+            margin-bottom: 10px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cheatsheet-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .final-score {
+            font-size: 64px;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ЭКРАН 1: Стартовый -->
+    <div id="screen-start" class="screen active">
+        <h1>📈 Экзаменационный тренажер</h1>
+        <h3 style="text-align: center; color: #666; font-weight: normal;">Дисциплина: Маркетинг</h3>
+        
+        <div class="rules">
+            <strong>Инструкция:</strong>
+            <ul style="margin-bottom: 0; padding-left: 20px;">
+                <li>Вам предстоит ответить на 20 вопросов.</li>
+                <li>После каждого ответа вы увидите <b>краткий конспект (шпаргалку)</b> по теме вопроса для повторения.</li>
+                <li>В конце вы увидите свой результат и список тем, которые стоит подтянуть.</li>
+            </ul>
+        </div>
+
+        <button class="btn" onclick="startQuiz()">Начать подготовку</button>
+    </div>
+
+    <!-- ЭКРАН 2: Вопросы -->
+    <div id="screen-quiz" class="screen">
+        <div class="header">
+            <span id="question-counter">Вопрос 1 / 20</span>
+            <span id="score-display">Правильно: 0</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <div class="question-text" id="text-question"></div>
+        <div id="answer-container"></div>
+
+        <div id="cheatsheet-box" class="cheatsheet">
+            <div class="cheatsheet-title">💡 Конспект по теме:</div>
+            <div class="cheatsheet-text" id="cheatsheet-text"></div>
+        </div>
+
+        <button class="btn" id="action-btn" onclick="submitAnswer()">Ответить</button>
+        <button class="btn" id="next-btn" style="display: none;" onclick="nextQuestion()">Следующий вопрос ➔</button>
+    </div>
+
+    <!-- ЭКРАН 3: Результаты -->
+    <div id="screen-result" class="screen">
+        <h1>Подготовка завершена!</h1>
+        <p style="text-align: center; font-size: 18px;">Ваш результат:</p>
+        <div class="final-score" id="final-score-text">0 / 20</div>
+        <p style="text-align: center; font-size: 16px; margin-bottom: 5px;"><b>Оценка:</b> <span id="grade-text" style="color: var(--primary);"></span></p>
+        <p style="text-align: center; color: #666;" id="result-comment"></p>
+        <button class="btn" onclick="location.reload()">Пройти заново</button>
+    </div>
+</div>
+
+<script>
+    // База вопросов и конспектов
+    const questions = [
+        {
+            question: "Что такое маркетинг?",
+            options: [
+                "А) Искусство продавать товар любой ценой",
+                "Б) Деятельность по созданию, продвижению и доставке ценности потребителям для получения прибыли",
+                "В) Наука о рекламе и связях с общественностью"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Маркетинг — это система управления производственно-сбытовой деятельностью, основанная на изучении рынка. Ключевое понятие — обмен ценностями (ценность для потребителя в обмен на прибыль компании). Ф. Котлер определял его как «искусство и науку выбора целевых рынков»."
+        },
+        {
+            question: "Комплекс маркетинга (4P) включает в себя:",
+            options: [
+                "А) Продукт, Цена, Место, Продвижение",
+                "Б) Люди, Процесс, Продукт, Прибыль",
+                "В) Потребность, Желание, Спрос, Сделка"
+            ],
+            correctIndex: 0,
+            cheatsheet: "Классический комплекс маркетинга (4P): Product (Товар/Услуга), Price (Цена), Place (Место/Дистрибуция), Promotion (Продвижение). Для сферы услуг добавляют еще 3P: People (Люди), Process (Процесс), Physical Evidence (Физическое окружение)."
+        },
+        {
+            question: "Что такое сегментация рынка?",
+            options: [
+                "А) Разделение конкурентов по доле рынка",
+                "Б) Разделение потребителей на группы с общими потребностями",
+                "В) Разделение товаров на дорогие и дешевые"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Сегментация — это процесс разделения рынка на четкие группы покупателей (сегменты), каждая из которых имеет схожие потребности. Основные критерии: географические, демографические, психографические и поведенческие."
+        },
+        {
+            question: "Что относится к неценовым факторам спроса?",
+            options: [
+                "А) Цена на сам товар",
+                "Б) Доходы потребителей, мода, ожидания",
+                "В) Налоги на прибыль"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Неценовые факторы спроса сдвигают кривую спроса: доходы потребителей, вкусы и предпочтения (мода), цены на сопряженные товары (субституты и комплементы), ожидания потребителей, количество покупателей на рынке."
+        },
+        {
+            question: "В чем суть концепции «маркетинга взаимодействия» (relationship marketing)?",
+            options: [
+                "А) В ориентации на разовую сделку",
+                "Б) В ориентации на долгосрочные отношения с клиентом и удержание его",
+                "В) В агрессивной рекламе"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Маркетинг взаимодействия (Relationship Marketing) нацелен на установление долгосрочных взаимовыгодных отношений с потребителями. Главный показатель — удержание клиента (Retention Rate) и его пожизненная ценность (LTV)."
+        },
+        {
+            question: "На каком этапе жизненного цикла товара (ЖЦТ) прибыль обычно максимальна?",
+            options: [
+                "А) Этап внедрения",
+                "Б) Этап роста",
+                "В) Этап зрелости",
+                "Г) Этап спада"
+            ],
+            correctIndex: 2,
+            cheatsheet: "Классический ЖЦТ: Внедрение (убытки/нулевая прибыль, высокие затраты на продвижение) ➔ Рост (быстрый рост продаж) ➔ Зрелость (максимальная прибыль, пик продаж, высокая конкуренция) ➔ Спад (падение спроса)."
+        },
+        {
+            question: "Что такое SWOT-анализ?",
+            options: [
+                "А) Метод оценки сильных/слабых сторон и возможностей/угроз",
+                "Б) Метод расчета цены товара",
+                "В) Метод сегментации рынка"
+            ],
+            correctIndex: 0,
+            cheatsheet: "SWOT-анализ: Strengths (сильные стороны), Weaknesses (слабые), Opportunities (возможности), Threats (угрозы). S и W — это внутренняя среда компании, O и T — внешняя среда (рынок, конкуренты, политика)."
+        },
+        {
+            question: "Что такое маркетинговое исследование?",
+            options: [
+                "А) Сбор жалоб от клиентов",
+                "Б) Систематический сбор и анализ информации для принятия маркетинговых решений",
+                "В) Опрос сотрудников отдела продаж"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Маркетинговые исследования — это систематическое определение круга данных, необходимых в связи со стоящей перед фирмой маркетинговой ситуацией, их сбор, анализ и отчет о результатах. Этапы: выявление проблемы ➔ разработка плана ➔ сбор данных ➔ анализ ➔ презентация результатов."
+        },
+        {
+            question: "Что означает понятие «позиционирование»?",
+            options: [
+                "А) Расположение товара на складе",
+                "Б) Обеспечение товару отличного от конкурентов места в сознании потребителя",
+                "В) Расстановка рекламных щитов"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Позиционирование (Эл Райс и Джек Траут) — это создание уникального образа продукта в сознании целевой аудитории. Задача — занять четкую нишу, отличную от конкурентов (например, «самый безопасный автомобиль» — Volvo)."
+        },
+        {
+            question: "Что такое брендинг?",
+            options: [
+                "А) Процесс создания и развития бренда, его идентичности",
+                "Б) Создание логотипа",
+                "В) Регистрация товарного знака"
+            ],
+            correctIndex: 0,
+            cheatsheet: "Брендинг — это комплексная деятельность по созданию долгосрочного предпочтения к товару, основанная на совместном воздействии на потребителя товарного знака, упаковки, рекламы и других элементов. Бренд = обещание ценности."
+        },
+        {
+            question: "Что из перечисленного относится к инструментам стимулирования сбыта (Sales Promotion)?",
+            options: [
+                "А) PR-статьи",
+                "Б) Скидки, купоны, конкурсы, дегустации",
+                "В) Имиджевая реклама на ТВ"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Стимулирование сбыта (BTL) — это краткосрочные побудительные меры: скидки, купоны, бонусы, конкурсы, лотереи, дегустации, премии за покупку. Цель — быстрый рост продаж. В отличие от рекламы, работает на коротком отрезке времени."
+        },
+        {
+            question: "Какие каналы распределения бывают?",
+            options: [
+                "А) Только прямые (производитель-потребитель)",
+                "Б) Прямые и косвенные (через посредников)",
+                "В) Только розничные"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Каналы распределения: Прямые (нулевой уровень: производитель ➔ потребитель) и Косвенные (один или несколько посредников: оптовик, розничный торговец). Длина канала = количество посредников."
+        },
+        {
+            question: "Какая стратегия ценообразования основана на высокой цене на новинку?",
+            options: [
+                "А) Стратегия проникновения",
+                "Б) Стратегия «снятия сливок» (skimming pricing)",
+                "В) Стратегия следования за лидером"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Стратегия «снятия сливок» — установление высокой цены на новый инновационный товар для получения быстрой прибыли с новаторов. Противоположность — стратегия проникновения (низкая цена на старте для захвата доли рынка)."
+        },
+        {
+            question: "Что такое «потребительская ценность» (Customer Value)?",
+            options: [
+                "А) Сумма затрат на производство товара",
+                "Б) Разница между выгодами от приобретения товара и затратами на его покупку",
+                "В) Цена товара"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Потребительская ценность = Выгоды (функциональные, эмоциональные) минус Затраты (денежные, временные, энергетические). Потребитель купит товар, если его ценность выше, чем у конкурентов."
+        },
+        {
+            question: "Что относится к метрикам удержания клиентов?",
+            options: [
+                "А) LTV (пожизненная ценность клиента)",
+                "Б) CTR (кликабельность)",
+                "В) CPM (стоимость тысячи показов)"
+            ],
+            correctIndex: 0,
+            cheatsheet: "LTV (Lifetime Value) — общая прибыль, которую приносит клиент за все время сотрудничества. Важные метрики: Retention Rate (коэффициент удержания), Churn Rate (коэффициент оттока), ARPU (средний доход с пользователя)."
+        },
+        {
+            question: "Что такое PEST-анализ?",
+            options: [
+                "А) Анализ внешней макросреды: Политика, Экономика, Социум, Технологии",
+                "Б) Анализ сильных и слабых сторон",
+                "В) Анализ рекламной кампании"
+            ],
+            correctIndex: 0,
+            cheatsheet: "PEST-анализ (Political, Economic, Social, Technological) — инструмент стратегического анализа, оценивающий влияние внешних факторов макросреды на компанию. Часто дополняется факторами Legal (юридические) и Environmental (экологические) — PESTEL."
+        },
+        {
+            question: "Что такое вирусный маркетинг?",
+            options: [
+                "А) Реклама лекарств",
+                "Б) Создание контента, который пользователи сами распространяют",
+                "В) Спам-рассылки"
+            ],
+            correctIndex: 1,
+            cheatsheet: "Вирусный маркетинг — стратегия, при которой пользователи сами добровольно распространяют маркетинговое сообщение (рекламные ролики, мемы, игры, челленджи). Основан на «сарафанном радио» в цифровой среде."
+        },
+        {
+            question: "Какие виды маркетинга выделяют по территориальному признаку?",
+            options: [
+                "А) Промышленный и потребительский",
+                "Б) Национальный, международный, глобальный",
+                "В) Офлайн и онлайн"
+            ],
+            correctIndex: 1,
+            cheatsheet: "По территориальному охвату: Локальный (местный), Региональный, Национальный (внутри страны), Международный (экспорт), Глобальный (работа по всему миру). По типу покупателя: B2B (бизнес для бизнеса) и B2C (бизнес для потребителя)."
+        },
+        {
+            question: "Что такое конверсия (Conversion Rate)?",
+            options: [
+                "А) Отношение числа целевых действий к общему числу посетителей/показов",
+                "Б) Перевод денег с одного счета на другой",
+                "В) Смена одного товара на другой"
+            ],
+            correctIndex: 0,
+            cheatsheet: "Конверсия (CR) — ключевая метрика эффективности маркетинга. Это процент пользователей, совершивших целевое действие (покупку, регистрацию, звонок) от общего числа тех, кто столкнулся с рекламой или посетил сайт. Формула: (Целевые действия / Всего визитов) * 100%."
+        },
+        {
+            question: "Что такое маркетинговая среда фирмы?",
+            options: [
+                "А) Совокупность активных субъектов и сил, действующих за пределами фирмы и влияющих на ее возможности",
+                "Б) Внутренний коллектив компании",
+                "В) Рекламные площадки"
+            ],
+            correctIndex: 0,
+            cheatsheet: "Маркетинговая среда — это совокупность факторов, влияющих на деятельность компании. Делится на Микросреду (ближайшее окружение: поставщики, посредники, клиенты, конкуренты) и Макросреду (глобальные силы: демография, экономика, политика, НТП, культура)."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let answered = false;
+
+    // DOM Элементы
+    const startScreen = document.getElementById('screen-start');
+    const quizScreen = document.getElementById('screen-quiz');
+    const resultScreen = document.getElementById('screen-result');
+    const questionCounter = document.getElementById('question-counter');
+    const scoreDisplay = document.getElementById('score-display');
+    const progressBar = document.getElementById('progress');
+    const textQuestion = document.getElementById('text-question');
+    const answerContainer = document.getElementById('answer-container');
+    const actionBtn = document.getElementById('action-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const cheatsheetBox = document.getElementById('cheatsheet-box');
+    const cheatsheetText = document.getElementById('cheatsheet-text');
+
+    function startQuiz() {
+        startScreen.classList.remove('active');
+        quizScreen.classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        answered = false;
+        selectedOptionIndex = null;
+        cheatsheetBox.style.display = 'none';
+        actionBtn.style.display = 'block';
+        actionBtn.disabled = false;
+        nextBtn.style.display = 'none';
+
+        const q = questions[currentQuestionIndex];
+
+        questionCounter.innerText = `Вопрос ${currentQuestionIndex + 1} / ${questions.length}`;
+        scoreDisplay.innerText = `Правильно: ${score}`;
+        progressBar.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+        textQuestion.innerText = q.question;
+        answerContainer.innerHTML = '';
+
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => selectOption(index, btn);
+            answerContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(index, btnElement) {
+        if (answered) return;
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btnElement.classList.add('selected');
+        selectedOptionIndex = index;
+    }
+
+    function submitAnswer() {
+        if (answered) return;
+        if (selectedOptionIndex === null) {
+            alert("Пожалуйста, выберите вариант ответа!");
+            return;
+        }
+
+        answered = true;
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        let isCorrect = (selectedOptionIndex === q.correctIndex);
+
+        buttons.forEach((btn, idx) => {
+            btn.style.pointerEvents = 'none';
+            if (idx === q.correctIndex) btn.classList.add('correct');
+            if (idx === selectedOptionIndex && !isCorrect) btn.classList.add('incorrect');
+        });
+
+        if (isCorrect) {
+            score++;
+            scoreDisplay.innerText = `Правильно: ${score}`;
+        }
+
+        // Показываем конспект
+        cheatsheetBox.style.display = 'block';
+        cheatsheetText.innerHTML = `<strong>${isCorrect ? '✅ Верно!' : '❌ Ошибка!'}</strong><br><br>${q.cheatsheet}`;
+
+        actionBtn.style.display = 'none';
+        nextBtn.style.display = 'block';
+        
+        if(currentQuestionIndex === questions.length - 1) {
+            nextBtn.innerText = "Показать итоговый результат";
+        }
+        
+        // Прокрутка к конспекту
+        setTimeout(() => {
+            cheatsheetBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+            window.scrollTo(0, 0);
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizScreen.classList.remove('active');
+        resultScreen.classList.add('active');
+
+        document.getElementById('final-score-text').innerText = `${score} / ${questions.length}`;
+        
+        const percentage = (score / questions.length) * 100;
+        let grade = "";
+        let comment = "";
+
+        if (percentage >= 90) {
+            grade = "Отлично (5)";
+            comment = "Вы блестяще знаете теорию маркетинга и готовы к экзамену! 🏆";
+        } else if (percentage >= 75) {
+            grade = "Хорошо (4)";
+            comment = "Хороший результат. Осталось освежить пару тем, и можно смело идти на экзамен. 👍";
+        } else if (percentage >= 50) {
+            grade = "Удовлетворительно (3)";
+            comment = "Базовые знания есть, но стоит еще раз перечитать конспекты по темам, где были ошибки. 📚";
+        } else {
+            grade = "Неудовлетворительно (2)";
+            comment = "Пока знаний недостаточно. Рекомендуется пройти тренажер еще раз и внимательно изучить конспекты. 💪";
+        }
+
+        document.getElementById('grade-text').innerText = grade;
+        document.getElementById('result-comment').innerText = comment;
+    }
+</script>
+
+</body>
+</html>
